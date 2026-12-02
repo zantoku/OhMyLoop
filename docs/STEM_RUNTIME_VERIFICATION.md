@@ -159,9 +159,9 @@ frontend tests, Svelte checks and production frontend build passed locally.
 Managed setup regressions cover failure/retry/cache preservation, native failure,
 same-base-ID recipe replacement, safe removal, process-tree cancellation, and
 post-publication retirement failure preserving the new verified runtime.
-Independent standards/spec review findings are resolved as documented in the
-implementation handoff; platform verification still governs issue closure.
+Independent standards/spec review findings are resolved; platform verification
+still governs issue closure.
 
 See [build resources and provenance](../scripts/separation_runtime/README.md) and
-[safe cleanup](STEM_DATA_CLEANUP.md). Model terms are not reinterpreted by this work;
+the [runtime brief](STEM_RUNTIME_IMPLEMENTATION_PLAN.md). Model terms are not reinterpreted by this work;
 preserved notices and pinned origins are provenance, not public-release clearance.

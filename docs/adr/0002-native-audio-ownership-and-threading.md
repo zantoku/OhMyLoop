@@ -29,7 +29,7 @@ of a measured comparison with shared native-object ownership or callback-side DS
 
 - Prototype commit `1ada9f4` (2026-10-08) records the worker/queue/callback architecture.
 - Desktop commit `b5bf140` (2026-10-08) records single-thread stream ownership and
-  the unsafe Send/Sync rationale in `docs/DESKTOP.md`.
-- [Desktop boundaries](../DESKTOP.md#boundaries), [controller](../../src/desktop.rs)
+  why no unsafe Send/Sync is needed.
+- [Architecture](../ARCHITECTURE.md#module-boundaries), [controller](../../src/desktop.rs)
   and [playback worker/consumer](../../src/playback.rs) retain these boundaries.
-- [Audio risks](../RISKS.md) records queue, seek and timing limitations.
+- [Open risks](../ARCHITECTURE.md#open-risks) records queue, seek and timing limitations.

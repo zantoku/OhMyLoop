@@ -62,7 +62,7 @@ until Settings exists nothing sets it.
 - The UI practice DTO is version 5. Recognized pre-UUID metadata is reset once on
   launch rather than migrated; malformed/future UUID data remains preserved.
   Notes are bounded to 1 MiB of UTF-8 text; oversized saves preserve the prior file.
-  See [UUID persistence/reset](UUID_IDENTITY.md).
+  See [persistence and identity](ARCHITECTURE.md#persistence-and-identity).
 - `src-tauri/src/lifecycle.rs` intercepts normal close/quit, asks the UI to flush,
   and exits after acknowledgment. Existing native shutdown still saves position
   and stops audio/analysis. No file operations enter the audio callback.

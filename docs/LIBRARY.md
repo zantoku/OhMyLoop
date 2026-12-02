@@ -86,7 +86,7 @@ current asset/timeline, notes and controls. App data retains `managed-library.js
 (version 1: selected root/UUID, last song and import explanation preference),
 preferences and model caches. Existing external-link UUID records are neither
 migrated nor deleted; import recordings afresh. The old pre-UUID reset remains
-narrowly scoped as documented in [UUID identity](UUID_IDENTITY.md).
+narrowly scoped (see [persistence and identity](ARCHITECTURE.md#persistence-and-identity)).
 
 The list is reconstructed from authoritative song documents. Catalogue writes
 are projections; failures after a song saves are reported accurately. JSON saves
@@ -118,4 +118,4 @@ disposed replies. Automated checks run on macOS; this change has no new hardware
 subjective listening, Windows or Linux evidence.
 
 Deferred: bulk/folder imports, artwork, playlists, live sync, recovery and managed
-stems/inference (later issues). See [the agreed plan](MANAGED_LIBRARY_IMPLEMENTATION_PLAN.md).
+stems/inference (later issues).

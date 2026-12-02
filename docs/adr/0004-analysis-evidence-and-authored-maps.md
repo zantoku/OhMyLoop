@@ -36,10 +36,10 @@ from the cancellation mechanism, not established as original intent.
 
 - [Map boundaries and analysis scope](../MEASURE_MAPPING.md#domain-and-persistence-boundaries)
   records evidence separation, provenance, correction preservation and review.
-- [Deployment research](../BEAT_MAPPING_RESEARCH.md#deployment-implications-for-the-existing-app)
+- [Deployment research](../research/BEAT_MAPPING_RESEARCH.md#deployment-implications-for-the-existing-app)
   motivates keeping analysis outside playback; its conclusions are research
   inferences, not a record selecting this subprocess design.
 - [Analysis jobs](../../src/analysis/jobs.rs) and [worker](../../src/analysis/worker.rs)
   implement process execution, cancellation and result validation.
-- [Implementation history](../IMPLEMENTATION_HISTORY.md#architecture-decisions)
-  records the analysis/persistence/playback module boundaries.
+- [Module boundaries](../ARCHITECTURE.md#module-boundaries) records the
+  analysis/persistence/playback separation.

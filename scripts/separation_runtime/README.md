@@ -16,7 +16,7 @@ python3 scripts/separation_runtime/prepare.py --build-python /absolute/path/to/p
 npm run desktop:build
 ```
 
-On this workspace the existing prototype interpreter is suitable for *building*:
+The workspace development runtime (`.tools/stems`, created by `dev-setup.sh` with `uv`) is suitable for *building*:
 
 ```sh
 .tools/stems/venv/bin/python scripts/separation_runtime/prepare.py --build-python .tools/stems/venv/bin/python
@@ -59,9 +59,10 @@ This is a deliberate maintainer operation, not part of ordinary builds:
 .tools/stems/venv/bin/python scripts/separation_runtime/update-locks.py
 ```
 
-It fetches metadata for the exact versions in the prototype's existing lock,
+It fetches metadata for the exact versions in this folder's `requirements.lock`
+(resolved from `requirements.in`),
 plus the explicitly pinned Windows additions and bootstrap providers. It uses
-`packaging` for supported wheel tags; the prototype environment supplies that
+`packaging` for supported wheel tags; the development runtime supplies that
 module. It never selects latest versions. Review the diff and rerun native
 assembly and packaged verification on **every** target after updating. A wheel's
 architecture tag does not establish a universal CPU ISA compatibility floor.
@@ -109,7 +110,7 @@ The worker uses native Rust/SoundFile PCM and the direct Roformer demix path;
 the upstream adapter nevertheless executes `ffmpeg -version` on construction.
 
 The inherited `samplerate==0.1.0` universal wheel contains an Intel Mac library,
-not an arm64 one. `import samplerate` already fails in the working arm64 prototype;
+not an arm64 one. `import samplerate` already fails in the working arm64 development runtime;
 it is not imported by the selected Roformer path. This stage keeps that dormant
 transitive distribution rather than changing the inference graph. Native readiness
 and real inference exercise the libraries the selected adapter actually uses;

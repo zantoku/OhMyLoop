@@ -1,30 +1,16 @@
-# Design pass: workflow and screen inventory
+# Design briefs and screen inventory
 
-OhMyLoop works, but its layout grew one feature at a time. This pass redesigns
-it screen by screen from functional briefs, not from the current layout, so
-designs follow the user's tasks rather than the order features were built.
+The November 2026 design pass redesigned every screen from these briefs instead
+of from the layout that had grown feature by feature. Each brief records the
+screen's purpose, user stories tagged by frequency (with the `ui/actions.ts`
+action IDs they cover), states, constraints and the review decisions. Code
+comments cite their story IDs, such as E3. The resulting layouts are described
+in [UI_DESIGN.md](../UI_DESIGN.md).
 
-## Workflow
-
-For each screen:
-
-1. **Brief** (`docs/design/<screen>.md`). Purpose, user stories tagged by
-   frequency, states, fixed constraints and open questions. Every story names
-   the action IDs from `ui/actions.ts` it covers. Together, the Actions
-   columns form the coverage checklist, so no screen action is lost. The brief describes no layout and includes no
-   screenshots.
-2. **Story review.** The maintainer drops, merges or re-ranks stories.
-   Frequency drives hierarchy: *constant* tasks stay visible and
-   keyboard-reachable; *rare* tasks may move into menus or disclosures.
-3. **Designs.** Two or three distinct layouts from the brief and the shared
-   foundations below. Pick one, then refine it with comments.
-4. **Implementation.** One PR per screen. Behaviour, action IDs and tests stay
-   unchanged unless the brief says otherwise. Include before/after screenshots
-   and use the brief's Actions columns as the acceptance checklist. Fold the
-   result back into [UI_DESIGN.md](../UI_DESIGN.md).
-
-Order: **Practice** first (it settles the app shell and shared components),
-then **Measure map**, then Library, Notes and Stems.
+For a new screen or a large change, follow the same steps: write a brief with no
+layout, review its stories (frequency decides what stays visible), compare two or
+three designs, then implement in one PR, using the brief's action lists as the
+acceptance checklist, and update UI_DESIGN.md.
 
 ## Screen inventory
 

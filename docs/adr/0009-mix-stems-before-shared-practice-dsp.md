@@ -64,7 +64,7 @@ supported controls. Keep the existing final clamp rather than introducing anothe
 limiter; report clipping instead of hiding it. Read failures stop playback with an
 error. Automated results establish correctness/performance; the maintainer's
 successful listening trial supplies the subjective acceptance evidence.
-See [the implementation contract](../STEM_DSP_IMPLEMENTATION_PLAN.md).
+See [the audio path](../ARCHITECTURE.md#audio-path) and [recorded evidence](../ARCHITECTURE.md#recorded-evidence).
 
 ## Desktop cache scope for issue #5
 

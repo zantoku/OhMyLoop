@@ -1,9 +1,9 @@
 # Measure mapping: current behavior and implementation contract
 
-Drafted: 2026-10-09. Updated: 2026-11-19 (screen redesign, concept MB). Status: manual editing, map-review
-listening, practice navigation and optional analyzer implemented;
-analysis quality remains provisional. Verification and remaining evaluation: [IMPLEMENTATION_STATUS.md](IMPLEMENTATION_STATUS.md).
-Research: [BEAT_MAPPING_RESEARCH.md](BEAT_MAPPING_RESEARCH.md).
+Implemented, including the 2026-11 redesign (concept MB). Analysis accuracy is
+still provisional: see [open risks](ARCHITECTURE.md#open-risks) and the
+[recorded evaluation](ARCHITECTURE.md#recorded-evidence). Background:
+[beat-mapping research](research/BEAT_MAPPING_RESEARCH.md).
 
 ## Outcome
 
@@ -228,7 +228,7 @@ Version-1 reference-timeline records contain the version-1 map inside the UUID
 song envelope; notes and speed/pitch controls remain song-level. The UI uses a
 flattened version-5 document. The authorized pre-release launch reset replaces
 legacy identity migration; malformed/future UUID files remain intact. See
-[UUID identity](UUID_IDENTITY.md). Native load/update validate the map
+[persistence and identity](ARCHITECTURE.md#persistence-and-identity). Native load/update validate the map
 against the decoded source rate and frame count. A map supports up to 10,000
 measures and 80,000 internal anchors. Meter numerators are 1–99, denominators are
 1/2/4/8/16/32/64, and stored rational offsets/durations have numerator at most
@@ -304,67 +304,16 @@ changing the map. The existing 100 ms minimum loop length still applies.
 
 Existing loop and section storage remains source-based. Seeking a measure uses
 its exact boundary frame converted at the existing transport boundary; account
-for the current transport's estimated audible-position limits. Whole-measure
-loop selection, snapping loops to beats, and musical section-range inputs are
-follow-ups rather than prerequisites for the editor.
+for the current transport's estimated audible-position limits. Snapping loops
+to beats and musical section-range inputs are possible follow-ups.
 
-## Implementation slices and remaining review
+## Deferred
 
-1. **Timing domain and persistence.** Define invariant-tested map types,
-   coordinate lookup, transactional edits, v2 migration and generated timing
-   fixtures. Resolve split/merge and pickup semantics before coupling views.
-2. **Manual mapping screen.** Extract reusable timeline/navigation/transport
-   pieces; implement entry/return, measure construction, inspector, local
-   correction, undo/redo, protected ranges, and saved restoration. Deliver a
-   usable editor on generated and real songs before adding inference.
-3. **Analysis integration.** Evaluate the pinned port/model on representative
-   material, validate PCM parity/resource use, add model setup and cancellable
-   analysis, and connect candidate preview/apply to the manual workflow.
-4. **Measure navigation and verification.** Add the practice-screen ruler and
-   navigation, exercise the complete correction/restoration workflow, and
-   run platform builds and targeted device checks.
-
-The domain, manual editor, analyzer adapter and practice navigation are
-implemented. Representative guitar-material evaluation, Python parity,
-small-model/resource comparison and verified Linux/Windows runs remain open;
-these review points are not all completed acceptance gates. See
-[IMPLEMENTATION_STATUS.md](IMPLEMENTATION_STATUS.md) for current evidence.
-
-## Verification contract and remaining acceptance work
-
-- Generated domain fixtures cover 4/4, 3/4, 6/8 with dotted-quarter pulses,
-  additive 7/8, meter changes, tempo jumps/ramps, within-bar rubato, pickups,
-  internal/trailing partial bars, silence and free-time gaps. Verify exact
-  frame anchors and round-trip lookups; do not use MIR's 70 ms tolerance as
-  the domain acceptance criterion.
-- Edit tests show local boundary movement, regrouping, split/merge and
-  undo/redo cannot corrupt later measures or existing practice settings.
-  Persistence tests cover migration, reload, invalid data and stable IDs.
-- Component tests cover scoped actions, waveform gestures, inspector
-  validation, partial-measure displays, candidate/protected states, stale
-  results, cancellation and switching screens without transport resets.
-- Analysis evaluation distinguishes comparison with Python predictions from
-  independent annotated truth. Record timing errors, missing/extra events,
-  downbeat errors and bars requiring manual correction on guitar practice
-  material; compare small/main models without claiming broad accuracy from
-  one song or one aggregate metric.
-- Measure inference time, peak memory and playback underruns with analysis
-  active; record cancellation behavior and model-missing/corrupt/offline
-  paths. Keep copyrighted evaluation music outside Git.
-- Run formatting, linting, focused tests, native builds and actual-device
-  smoke checks appropriate to the changes. Report Linux/macOS/Windows
-  validation separately; configured CI is not evidence of passing runs.
-
-## Deferred work
-
-Count-ins, inter-loop rests, speed
-ladders, per-section playback automation, sequences, export UI, recording,
-stem separation and synchronized tabs remain separate milestones. The map
-provides their future timing foundation; this pass does not implement them.
-Also defer score import/alignment, polymeter, overlapping musical clocks,
-manual tempo-curve drawing, implicit ripple edits and automatic constrained neural
-reanalysis. Preview/apply plus protected manual corrections is the first
-robust reanalysis contract.
+Score import and alignment, polymeter and overlapping musical clocks, drawing
+tempo curves by hand, implicit ripple edits and automatic constrained
+reanalysis. Preview/apply with locked manual corrections is the reanalysis
+contract. Evaluation still owed: real guitar recordings with independent
+annotations, Python parity, small vs main model, and Linux/Windows runs.
 
 ## Current draft workflow
 

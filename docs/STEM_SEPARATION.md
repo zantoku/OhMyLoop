@@ -66,7 +66,6 @@ completed stems playable; removing stems leaves the reference, notes and map int
 
 Allow several minutes for a full song and several GiB of RAM. In local debug QA,
 Bones took about seven minutes end to end; this is a reference, not a time limit.
-For old prototype weights/cache cleanup, see [the cleanup script](STEM_DATA_CLEANUP.md).
 
 ### Runtime setup
 
@@ -104,9 +103,10 @@ npm ci
 CARGO_HOME="$PWD/.cargo-home" npm run desktop
 ```
 
-The retained CLI prototype and `separation_probe` explicitly use the separate
-workspace `.tools/stems` runtime prepared by `scripts/stem_prototype/setup.sh`.
-The desktop never falls back to it. Detailed build recipes, source inventories and
+`separation_probe` instead uses a workspace runtime in `.tools/stems`, created by
+`scripts/separation_runtime/dev-setup.sh` (needs `uv`) from the same pinned
+`requirements.lock` that the packaged recipes are generated from. The desktop never
+falls back to it. Detailed build recipes, source inventories and
 notices are in [the packaging guide](../scripts/separation_runtime/README.md).
 The CPU profile remains two intra-op threads, one inter-op thread, float32, seed 0,
 autocast off and no per-stem normalization. There is no accelerator/quality chooser.
@@ -129,7 +129,6 @@ input, request, result and manifest scratch files are removed before publication
 verified provenance remains in the song record. Publication atomically changes
 `song.json` and then removes the old set. Ordinary failure/cancellation cleans only
 this attempt. There is no journal, resume, startup orphan scan or crash recovery.
-See [manual data cleanup](STEM_DATA_CLEANUP.md) before removing leftovers.
 
 The Stems card shows the current recording’s approximate processing-storage need.
 A one-time disk check admits installation and separation. The conservative processing
@@ -142,7 +141,7 @@ This is neither a reservation nor a promise that storage remains available.
 Rust directly launches the selected executable with `-I worker.py request.json`.
 The bounded request declares version/job/package/profile IDs, local package/input/
 output paths, full source/prepared geometry and digest, fixed settings and exactly
-six canonical filenames. No shell or prototype CLI is launched. The child is offline;
+six canonical filenames. No shell is launched. The child is offline;
 upstream download fallbacks fail. It consumes full 44.1 kHz stereo float PCM only.
 
 Stdout is structured JSONL: version, job ID, known semantic stage, optional
@@ -190,8 +189,8 @@ CARGO_HOME="$PWD/.cargo-home" cargo run --locked --offline --features stem-separ
 CARGO_HOME="$PWD/.cargo-home" cargo run --locked --offline --features stem-separation --example separation_probe -- run /path/song.m4a /tmp/ohmyloop-separation-qa worker.infer
 ```
 
-This retained maintainer example explicitly uses the prepared workspace runtime;
-installed-app verification instead uses the packaged binary smoke command below.
+This maintainer example uses the workspace runtime from `dev-setup.sh`;
+installed-app verification uses the packaged smoke in the runtime guide instead.
 The probe checks frozen seeking, saves a note during inference, reads persisted
 notes/maps without rewriting them, and verifies cancellation retains the previous
 set. It logs stage transitions rather than every UI tick. Local recordings/runtime/
@@ -201,67 +200,47 @@ The probe also supports read-only reuse of an installed package through
 `OHMYLOOP_PROBE_MODELS` (the parent of `roformer-sw-v1`), only in `run` mode.
 Use a fresh scratch root for every calibration attempt. It emits exact finalized
 per-stage monotonic timings on success, error or cancellation; it writes no timing
-history to user app data. Full commands, calibration tables and their development
-build/cache limitations are in the verification notes.
+history to user app data. See [recorded evidence](#recorded-evidence) for how the
+progress weights were calibrated.
 
-Managed-runtime packaging and actual installed evidence: [STEM_RUNTIME_VERIFICATION.md](STEM_RUNTIME_VERIFICATION.md).
-Earlier separation measurements: [STEM_SEPARATION_VERIFICATION.md](STEM_SEPARATION_VERIFICATION.md).
+Managed-runtime packaging and installed-app evidence: [STEM_RUNTIME_VERIFICATION.md](STEM_RUNTIME_VERIFICATION.md).
 
-## Testing follow-ups
+## Attaching stems from another tool
 
-Implemented after maintainer testing. The agreed scope and measurement evidence
-are captured below and in [the verification notes](STEM_SEPARATION_VERIFICATION.md):
+**Attach stems…** on the Stems screen accepts a completed output folder with
+`manifest.json`, `prepared.wav` and the declared stem WAVs, in the same version-1
+format the app writes for its own sets. Its provenance must match the exact
+reference recording. The app validates hashes, finite samples and full geometry,
+copies the stems into the song's library folder and prepares playback from those
+copies once; the source folder can be deleted afterwards. Tracks below −60 dBFS are
+skipped as for separation, and if none remain the previous set stays. Attaching,
+replacing and removing pause playback, and replacing or removing asks first.
 
-1. **Measure stage timings and weight overall progress proportionally.** Run a
-   full-song separation and record elapsed time for each processing stage and the
-   total. Record song duration, hardware and cache state with the results.
-   “Separate instruments” previously received the same overall share as much
-   shorter steps. The two full-song measurements now determine weights to
-   assign realistic stage weights, retaining measured within-stage progress where
-   available. Overall progress should remain monotonic and reach 100% only after
-   successful publication; the checklist can keep its existing per-step indicators.
-2. **Automatically scroll the processing checklist as steps complete.** Keep the
-   active step visible as processing advances, so users can follow progress without
-   manually scrolling the list.
-3. **Start pie progress indicators at 12 o'clock.** Fill clockwise from the top,
-   following the app-wide rule in [UI_DESIGN.md](UI_DESIGN.md#progress-indicators).
+Code: `src/stems/prepare/library.rs` (validation and playback cache),
+`src/managed/stems.rs` (association), `src/desktop/stems.rs` (controller session),
+`ui/stems-session.ts` (live mix updates: one command in flight plus the latest
+value, saved after a debounce).
 
-### Agreed refinement scope
+## Recorded evidence
 
-- Apply calibrated time weighting to separation only. Manual attachment retains
-  its existing task-unit weighting. Auto-scrolling and pie orientation apply to
-  both workflows through their shared checklist presentation.
-- Measure two full-song Bones separations with the model already installed.
-  Separate worker startup, model loading, inference and output preparation in the
-  timing breakdown, alongside the remaining native processing stages. Record
-  hardware, build mode and cache conditions. Model download is excluded and keeps
-  its separate byte-based progress.
-- Use fixed stage weights calibrated from these measurements. Do not learn or
-  persist per-user timing histories. Within stages, use measured bytes, frames or
-  inference chunks where available. Unknown work remains indeterminate; do not
-  invent advancing progress. No ETA is added.
-- Auto-scroll to keep the active checklist step visible. Pause following when the
-  user manually scrolls away; resume when they return to the active step. Opening
-  the screen during processing reveals that step immediately. No follow button.
+macOS arm64, development builds; not rerun automatically.
 
-- During unknown-duration stages, hold the overall fraction and show an
-  indeterminate step indicator. Advance when the stage completes.
-- Timing results are maintainer-facing verification evidence. Do not add a timing
-  breakdown to the app or persistent per-user history.
-
-All refinement questions are settled. The authoritative implementation handoff is
-[STEM_PROGRESS_REFINEMENTS.md](STEM_PROGRESS_REFINEMENTS.md).
-
-Resolved implementation findings:
-
-- Record true worker phase starts: Python startup/input reading previously preceded
-  the loading event, and the first output write preceded the writing event. Timing
-  only existing transitions would attribute that work to the wrong stages.
-- Align checklist order with actual validation order, or track completion without
-  assuming forward traversal. The separation checklist now follows the
-  manifest/cache's established alphabetical traversal, avoiding prematurely
-  completed or reopened rows. Completed steps and overall progress must not regress within an attempt.
-- Existing sampled full-song debug logs suggest inference occupies roughly 72%
-  of total time, versus one of 37 equal task units (about 2.7%). This motivates the
-  change but is not accurate enough for final calibration. Record the benchmark
-  build profile; do not claim its weights are calibrated for unmeasured profiles.
+- **Equivalence (2026-10-14):** the protocol worker produced bit-identical
+  float32 output to the earlier direct adapter for generated 1 s and 12 s inputs,
+  and to the earlier prototype output for a 296 s song (all six tracks, every
+  frame).
+- **Full song (2026-10-14, 296 s, debug build):** fresh model install of
+  699,416,805 bytes in 152 s; separation 420 s end to end, with 38 inference
+  chunks. The worker peaked at about 5.0 GiB RSS, and the new stem folder at
+  about 1.6 GB during the run (1.4 GB final). Cancelling during inference
+  stopped in about 0.1 s and kept the previous set. After removing the model, the
+  song's stems still played.
+- **Progress weights (2026-10-16):** two consecutive full-song runs (Apple M5
+  Pro, warm OS caches, installed model reused, debug build) were timed per native
+  stage. Each stage's mean time is its fixed weight in
+  `src/stems/prepare/separation_weights.rs`; inference takes 80.3%. The runs
+  were repeated with `OHMYLOOP_PROBE_MODELS` set to the installed models' parent
+  folder and a fresh scratch root for each:
+  `separation_probe run <recording> <scratch-root>`, which prints the stage
+  timings as JSON. The weights are not calibrated for release builds, other
+  hardware or very different song lengths.

@@ -9,7 +9,6 @@ node_modules/
 /.npm-cache/
 /src-tauri/gen/
 
-/scripts/stem_prototype/__pycache__/
 
 # Maintainer-generated separation bootstrap binaries and native wheels.
 /resources/separation/runtime/*/tools/
