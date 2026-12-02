@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Rebuild reviewed artifact metadata, never run on end-user machines.
 
-Requires Python 3.12 and packaging (the prototype environment supplies both).
+Requires Python 3.12 and packaging (the development environment from dev-setup.sh supplies both).
 This explicitly refreshes pinned upstream metadata; review its diff and rebuild
 all supported target resources after changes. It never chooses a newer version.
 """
@@ -16,7 +16,7 @@ meta = ROOT / ".tools/runtime-packaging/metadata"
 meta.mkdir(parents=True, exist_ok=True)
 pins = dict(
     line.strip().split("==")
-    for line in open(ROOT / "scripts/stem_prototype/requirements.lock")
+    for line in open(ROOT / "scripts/separation_runtime/requirements.lock")
 )
 
 

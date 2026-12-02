@@ -9,7 +9,7 @@ The content-based **song identity** decision is superseded by
 [ADR 0005](0005-stable-song-identity-and-audio-assets.md) on 2026-10-12.
 Version validation, supported migration and preservation of unreadable user
 data remain accepted. The implementation below is the historical baseline;
-the UUID transition is implemented in [UUID identity](../UUID_IDENTITY.md).
+the UUID transition is summarized in [persistence and identity](../ARCHITECTURE.md#persistence-and-identity).
 
 Update, 2026-10-12: the user has authorized discarding incompatible metadata for
 the pre-release UUID transition instead of migrating it. This scoped exception
@@ -40,8 +40,8 @@ comparison with perceptual fingerprints or a database was recovered.
 
 ## Evidence
 
-- [Desktop persistence](../DESKTOP.md#boundaries) records content keys, atomic
-  replacement and preservation in both the original commit and current docs.
+- The original desktop commit records content keys, atomic replacement and
+  preservation; [persistence](../ARCHITECTURE.md#persistence-and-identity) records the current rules.
 - [Song identity and store](../../src/project.rs) implements hashing, migration,
   validation and saving; [storage](../../src/storage.rs) implements replacement.
 - [Library](../LIBRARY.md) documents complete-file identity, changed-file behavior

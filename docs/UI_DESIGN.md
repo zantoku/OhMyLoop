@@ -1,4 +1,9 @@
-# First desktop screen
+# Desktop UI design
+
+How each screen of the current app looks and behaves. The requirements behind
+each screen are in the [design briefs](design/README.md); how every screen
+behaves as a native desktop app is in the `native-ui` skill
+(`.claude/skills/native-ui/SKILL.md`).
 
 The waveform is the primary workspace: a guitarist can move from navigating
 a verse to isolating a short phrase in the same view. Saved section ranges
@@ -139,7 +144,8 @@ Interaction defaults:
   With loop mode enabled, selecting a section moves the loop to that range.
 - Save the current range as a named section; edit its name and bounds later.
 - Space toggles playback; L toggles looping; C toggles count-in; A/B set loop boundaries;
-  comma jumps to A, period jumps to B, and Enter rewinds to song start;
+  comma jumps to A, period jumps to B, and Enter jumps to the first mapped
+  measure (the song start without a map);
   seeking to B turns looping off while preserving play/pause state;
   X clears the temporary A–B range and turns looping off;
   arrow keys seek; brackets navigate sections; S saves the passage as a section;
@@ -429,11 +435,11 @@ closed drawer is removed the same way.
 
 ## Practice mixer
 
-Issue #5 introduced rotary track knobs with M/S buttons beside playback. The
-Stage redesign keeps the knobs and moves the mixer to the right end of the
-playback bar, after the Click knob. Count-in and Loop are no longer stacked
-or cycled: Count-in (C) means only "before Play", Loop (L) is on/off, and the
-"each" segment joined to Loop counts in before each repeat.
+Rotary track knobs with M/S buttons sit at the right end of the playback bar,
+after the Click knob. Drag vertically, scroll or use the arrows; double-click
+resets to 100%. Multiple solos combine and mute wins; solo is not saved. Count-in
+(C) means only "before Play", Loop (L) is on/off, and the "each" segment joined
+to Loop counts in before each repeat.
 
 There is no Original/Stems selector or A/B control. Play the reference recording
 when every track is at 100%, unmuted and unsoloed; otherwise play the attached stem
@@ -500,67 +506,11 @@ separation status, the song's stem set and a manual attachment
 - **Deferred:** per-stem review rows (play alone, rename, hide, delete;
   [#15](https://github.com/zantoku/OhMyLoop/issues/15)) and the set's date.
 
-## Integrated separation flow
-
-The maintainer approved the interactive flow prototype on 2026-10-14. Open a
-Library song into Practice, then use the existing Stems button. Roformer-SW is
-the selected model; show a compact installation card rather than a model chooser.
-Opening the screen starts no work. If missing, offer explicit Download model with
-actual package size/storage requirements. Show download, verification and setup
-progress, Cancel and useful failure/Retry states. Installation is shared across
-songs, independently of completed stem sets.
-
-Successful model setup stops at Ready. A separate Separate song action starts
-processing. For an existing set, first confirm replacement; ordinary failures and
-cancellation preserve that set. Separation uses short semantic checklist labels,
-measured progress where available and elapsed time; unknown work is indeterminate,
-without a fabricated percentage or ETA. Cancel is available before publication;
-once publication starts show Finishing save instead.
-
-The separation progress bar has the static title **Splitting song into stems**.
-Show the current phase title below the bar as its subtitle; individual step names
-remain in the checklist. Completion and stopped status also appear in the subtitle.
-
-Completion automatically attaches the validated set and shows it on the review
-step with retained/skipped tracks and a dismissible banner; it doesn't navigate.
-It changes neither reference recording nor measure map. Playback stays paused
-after publication. Model removal leaves stems intact. Attach existing outputs
-remains secondary; installed-model management lives in Settings. Switching to
-another view leaves active work running; the other views show a
-persistent progress toast.
-
-The [approved primary-source demo](https://github.com/zantoku/OhMyLoop/blob/prototype/stem-separation-flow-2026-10-14/ui/StemSeparation.prototype.html) is archived on
-`prototype/stem-separation-flow-2026-10-14` and can be opened directly in a browser. It uses in-memory state, simulated audio/progress and illustrative
-package sizes. Its current-song lock and always-paused audio were demonstration
-assumptions; the confirmed guard/playback policies below and
-[the implementation interview](STEM_SEPARATION_IMPLEMENTATION_PLAN.md) now govern
-implementation. The demo is kept off the implementation branch; do not ship its
-shell or reducer as production code.
-
-Implementation decisions confirmed 2026-10-14: separation pauses playback and
-disables Play until its terminal outcome, preserving position and leaving playback
-paused. Users can leave Stems and edit notes/measure maps for the current song,
-but cannot switch song/library or mutate recording/stems while separation runs.
-Automatic timing analysis and separation share one execution slot without a queue.
-The selected CPU profile is fixed; no device/quality chooser in #6. Normal app quit
-confirms cancellation of active work, or finishes an already-started final save.
-Playback remains available during download-only model installation. Model files
-are app-wide; generated audio stays in the song's library. Download retry restarts
-partial files, preserving verified files. Cancellation shows Stopping until work
-and cleanup finish. No RAM monitor or duration cap in #6; show a concise notice
-about several gigabytes of memory use. Short recordings use validated known padding
-and cropping, with no extra user controls.
-
-The 2026-10-14 refinement also freezes seeking, speed/pitch, loop/count-in and mixer
-controls during separation, while preserving waveform browsing and manual note/map
-editing. Show one-time estimated disk requirements and explain insufficient space.
-Check model integrity when installing and starting inference, without blocking
-ordinary Stems-screen status on a full scan. Failures show a short explanation,
-Retry and expandable Copy details; diagnostics are current-attempt/in-memory only.
-No model-folder import or prototype-weight reuse. Inference has elapsed time and
-Cancel, without an automatic overall deadline.
-
 ## Stem processing transparency
+
+The separation progress bar has the fixed title **Splitting song into stems**;
+the current phase is its subtitle, and completion or a stop shows there too.
+Individual step names stay in the checklist.
 
 During attachment, show a prominent overall progress bar at the top of the Stems
 pane. The actual processing steps sit behind **Show steps** while work runs and
@@ -591,4 +541,3 @@ the screen during processing reveals the active step. No follow button is added.
 During unknown-duration separation stages, hold overall progress while the active
 step remains indeterminate; advance when it completes. Keep timing breakdowns in
 maintainer verification evidence rather than adding them to the app.
-Full refinement contract: [STEM_PROGRESS_REFINEMENTS.md](STEM_PROGRESS_REFINEMENTS.md).

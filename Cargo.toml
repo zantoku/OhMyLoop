@@ -34,9 +34,6 @@ stem-separation = ["dep:reqwest", "dep:tokio"]
 [build-dependencies]
 cc = "1.2"
 
-[dev-dependencies]
-crossterm = "0.29"
-
 [profile.release]
 debug = 1
 

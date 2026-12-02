@@ -28,7 +28,7 @@ establish sample-accurate audible playhead timing or measured device latency.
 
 - Prototype commit `1ada9f4` (2026-10-08) documents original-song marker/loop
   coordinates and approximate output positions in its README.
-- [Desktop architecture](../DESKTOP.md#boundaries) records source-timeline independence.
+- [Architecture](../ARCHITECTURE.md#audio-path) records source-timeline independence.
 - [Map boundaries](../MEASURE_MAPPING.md#domain-and-persistence-boundaries)
   specifies authoritative anchors and derived musical coordinates.
 - [Engine](../../src/engine.rs), [song documents](../../src/project.rs) and

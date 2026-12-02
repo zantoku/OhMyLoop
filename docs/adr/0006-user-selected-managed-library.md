@@ -37,7 +37,6 @@ content digests on song open and require explicit replacement for changed audio;
 no background watcher. Guard owned paths and preserve malformed/future user data.
 
 This revises the earlier proposal for locking, staged verification, recovery,
-trash and verified in-app relocation. See the
-[agreed implementation plan](../MANAGED_LIBRARY_IMPLEMENTATION_PLAN.md) for UI,
-error handling and acceptance criteria. The earlier reset waiver remains limited
+trash and verified in-app relocation. Behaviour and failure limits are in
+[LIBRARY.md](../LIBRARY.md). The earlier reset waiver remains limited
 to recognized pre-UUID metadata; #3 does not delete existing UUID app-data records.

@@ -2,7 +2,7 @@
 //! Apple M5 Pro / native dev profile / 44.1kHz cache, 2026-10-16. These are
 //! arithmetic mean seconds, normalized once per attempt by WorkflowTracker.
 //! Admitted job setup/thread startup is included in model.verify. No per-user learning.
-//! Method, complete timings and limits: docs/STEM_SEPARATION_VERIFICATION.md.
+//! Method and limits: docs/STEM_SEPARATION.md, "Recorded evidence".
 const MEAN_SECONDS: &[(&str, f64)] = &[
     ("model.verify", 21.230250666),
     ("source.hash", 0.145414208),

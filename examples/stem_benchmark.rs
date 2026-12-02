@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //! Fresh-process RSS and actual production-worker/consumer change measurements.
-#[path = "stem_player/fixtures.rs"]
+#[path = "stem_benchmark/fixtures.rs"]
 mod fixtures;
-#[path = "stem_player/memory.rs"]
+#[path = "stem_benchmark/memory.rs"]
 mod memory;
 use anyhow::{Result, ensure};
 use ohmyloop::{
