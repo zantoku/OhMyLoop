@@ -1274,13 +1274,22 @@ it('drops the split toast once another edit happens, so its Undo never undoes th
   await waitFor(()=>expect(screen.queryByText(/^Split m\. 1 before beat 2\./)).toBeNull());
 });
 
-it('keeps stale analysis visible below the waveform once a map exists, with Redraft',async()=>{
+it('does not flag an analysis older than the map below the waveform',async()=>{
   mapped();mock.readCachedAnalysis.mockResolvedValue(detectedResult(0));
   await openMap();
+  await waitFor(()=>expect(mock.readCachedAnalysis).toHaveBeenCalled());
+  await waitFor(()=>expect(screen.getByRole('button',{name:'Detected beats'}).getAttribute('aria-disabled')).toBe('false'));
   const view=screen.getByRole('group',{name:'View'});
-  expect(await within(view).findByText(/Analysis out of date/)).toBeTruthy();
+  expect(within(view).queryByRole('status')).toBeNull();expect(within(view).queryByRole('button',{name:'Redraft…'})).toBeNull();
+});
+
+it('keeps a failed analysis visible below the waveform once a map exists, with Redraft',async()=>{
+  mapped();mock.readCachedAnalysis.mockRejectedValue(new Error('unreadable cache'));
+  await openMap();
+  const view=screen.getByRole('group',{name:'View'});
+  expect(await within(view).findByText(/Beat analysis failed/)).toBeTruthy();
   await fireEvent.click(within(view).getByRole('button',{name:'Redraft…'}));
-  expect(drawer()).toBeTruthy();expect(within(screen.getByRole('group',{name:'View'})).queryByText(/Analysis out of date/)).toBeNull();
+  expect(drawer()).toBeTruthy();expect(within(screen.getByRole('group',{name:'View'})).queryByText(/Beat analysis failed/)).toBeNull();
 });
 
 it('shows the measure first when a toolbar key is pressed while it is off screen',async()=>{

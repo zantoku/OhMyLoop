@@ -378,9 +378,11 @@ The drafting drawer leads the empty map and steps aside once a map exists;
    slot) and the drawer says so, also beside a disabled **Analyze again**;
    drafting by hand still works. After the map changed since the analysis, the
    drawer says the suggestions may be stale. Once a map exists and the drawer
-   is closed, the bar below the waveform keeps such problems visible as a quiet
-   note ("Analysis out of date · Redraft…", "Beat analysis failed", "Analysis
-   waits while the song is split into stems").
+   is closed, the bar below the waveform keeps analysis problems visible as a
+   quiet note ("Beat analysis failed · Redraft…", "Analysis waits while the
+   song is split into stems"). A map edited since the analysis is not such a
+   problem: detected beats stay aligned to the source, and applying a draft
+   already changes the map, so the bar does not call the analysis out of date.
 2. **Read the beats:** time signature, the note one beat is, and where the first
    full measure starts (an exact time, or **Playhead**). When redrafting an
    existing map, also the span to replace.

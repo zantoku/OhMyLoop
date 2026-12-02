@@ -261,8 +261,10 @@
   // The meter a free-time range is counted with: the measure that was there, else its neighbour's.
   const countMeter = $derived(removedMeter ?? (freeRange ? ([...measures].reverse().find(m => m.end <= freeRange.start) ?? measures.find(m => m.start >= freeRange.end))?.meter ?? null : null));
   // Analysis problems stay visible once the drawer has stepped aside (E3, E4).
+  // A map edited since the analysis is not one: detected beats stay aligned to
+  // the source, so only the drawer asks for review before redrafting with them.
   const analysisNote = $derived(!hasMap ? null : separating ? 'Analysis waits while the song is split into stems'
-    : analysis.error || analysis.status?.error ? 'Beat analysis failed' : stale ? 'Analysis out of date' : null);
+    : analysis.error || analysis.status?.error ? 'Beat analysis failed' : null);
   const clickText = $derived(transport.audio_error ? 'Click off: no audio output' : !measures.length ? 'The click starts once there’s a map' : preview ? 'Click follows the draft' : 'Click follows the map');
   const shownError = (at: typeof errorAt) => error && errorAt === at ? error : '';
 </script>
